@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Grammar Quest 🎮</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800;900&family=Noto+Sans+Khmer:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg1: #0d0b1e;
+      --bg2: #1a1040;
+      --bg3: #0d1b2a;
+      --card-bg: rgba(255,255,255,0.05);
+      --card-border: rgba(255,255,255,0.12);
+      --card-shadow: 0 8px 48px rgba(0,0,0,0.5);
+      --text-primary: #f0f4ff;
+      --text-secondary: rgba(240,244,255,0.65);
+      --text-muted: rgba(240,244,255,0.4);
+      --accent: #00d4ff;
+      --accent2: #7c4dff;
+      --green: #00ff88;
+      --red: #ff4757;
+      --gold: #ffd700;
+      --orange: #ff7043;
+      --btn-bg: rgba(255,255,255,0.07);
+      --btn-border: rgba(255,255,255,0.15);
+      --btn-hover: rgba(0,212,255,0.15);
+      --progress-bg: rgba(255,255,255,0.1);
+      --popup-bg: rgba(13,11,30,0.92);
+      --input-bg: rgba(255,255,255,0.08);
+    }
+    [data-theme="light"] {
+      --bg1: #e8f4fd;
+      --bg2: #dce8f8;
+      --bg3: #cddcf0;
+      --card-bg: rgba(255,255,255,0.75);
+      --card-border: rgba(100,140,200,0.25);
+      --card-shadow: 0 8px 48px rgba(80,120,200,0.18);
+      --text-primary: #1a1a3e;
+      --text-secondary: rgba(26,26,62,0.75);
+      --text-muted: rgba(26,26,62,0.45);
+      --btn-bg: rgba(255,255,255,0.8);
+      --btn-border: rgba(100,140,200,0.3);
+      --btn-hover: rgba(0,180,220,0.12);
+      --progress-bg: rgba(0,0,0,0.08);
+      --popup-bg: rgba(230,240,255,0.95);
+      --input-bg: rgba(255,255,255,0.9);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; min-height: 100vh; }
+
+    body {
+      font-family: 'Exo 2', 'Noto Sans Khmer', sans-serif;
+      background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 50%, var(--bg3) 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.4s, color 0.4s;
+    }
+
+    /* ── Animated BG Stars ── */
+    .stars-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+    .star { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.6); animation: twinkle var(--dur, 3s) infinite alternate; }
+    @keyframes twinkle { 0%{opacity:0.2;transform:scale(1)} 100%{opacity:0.8;transform:scale(1.4)} }
+    [data-theme="light"] .stars-bg { display: none; }
+
+    /* ── Floating Orbs ── */
+    .orb { position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.18; pointer-events: none; z-index: 0; animation: orbFloat 12s ease-in-out infinite alternate; }
+    .orb1 { width: 400px; height: 400px; background: var(--accent2); top: -100px; left: -100px; }
+    .orb2 { width: 350px; height: 350px; background: var(--accent); bottom: -80px; right: -80px; animation-delay: -6s; }
+    .orb3 { width: 250px; height: 250px; background: #ff4d9e; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: -3s; }
+    @keyframes orbFloat { 0%{transform:translate(0,0)} 100%{transform:translate(30px,30px)} }
+    [data-theme="light"] .orb { opacity: 0.08; }
+
+    /* ── Wrapper ── */
+    .game-wrapper {
+      position: relative; z-index: 1;
+      max-width: 560px; margin: 0 auto;
+      padding: 16px 16px 32px;
+      min-height: 100vh;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    /* ── Top Controls ── */
+    .top-controls {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .ctrl-btn {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      color: var(--text-primary); border-radius: 50px; padding: 6px 14px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      backdrop-filter: blur(12px); transition: all 0.2s;
+      font-family: inherit;
+    }
+    .ctrl-btn:hover { background: var(--btn-hover); border-color: var(--accent); transform: translateY(-1px); }
+    .ctrl-btn .bi { margin-right: 4px; }
+
+    /* ── Game Header ── */
+    .game-header {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      backdrop-filter: blur(20px);
+      box-shadow: var(--card-shadow);
+    }
+    .hearts-display { display: flex; gap: 4px; font-size: 22px; }
+    .heart { display: inline-block; transition: transform 0.3s, opacity 0.3s; }
+    .heart.lost { opacity: 0.25; filter: grayscale(1); animation: heartLost 0.4s ease; }
+    @keyframes heartLost { 0%{transform:scale(1)} 50%{transform:scale(1.5)} 100%{transform:scale(1)} }
+
+    .level-badge {
+      text-align: center;
+    }
+    .level-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--text-muted);
+    }
+    .level-value {
+      font-size: 16px; font-weight: 800;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    /* Timer Ring */
+    .timer-ring-wrap { position: relative; width: 56px; height: 56px; }
+    .timer-svg { transform: rotate(-90deg); }
+    .timer-bg { fill: none; stroke: var(--progress-bg); stroke-width: 4; }
+    .timer-arc {
+      fill: none; stroke: var(--accent); stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 138.23;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear, stroke 0.3s;
+    }
+    .timer-arc.danger { stroke: var(--red); }
+    .timer-arc.warning { stroke: var(--orange); }
+    .timer-text {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      font-size: 16px; font-weight: 800;
+      color: var(--text-primary);
+    }
+    .timer-text.danger { color: var(--red); animation: pulse 0.5s infinite alternate; }
+    @keyframes pulse { 0%{transform:translate(-50%,-50%) scale(1)} 100%{transform:translate(-50%,-50%) scale(1.15)} }
+
+    /* ── Score + Combo ── */
+    .score-combo-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      backdrop-filter: blur(16px);
+    }
+    .score-display { font-size: 20px; font-weight: 800; }
+    .score-pts { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .score-num {
+      background: linear-gradient(90deg, var(--gold), var(--orange));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .combo-badge {
+      display: flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, rgba(255,112,0,0.2), rgba(255,71,87,0.2));
+      border: 1px solid rgba(255,112,0,0.4);
+      border-radius: 50px; padding: 5px 12px;
+      font-size: 13px; font-weight: 800;
+      color: var(--orange);
+      transition: all 0.3s;
+      animation: comboPop 0.4s ease;
+    }
+    .combo-badge.hidden { opacity: 0; transform: scale(0.8); pointer-events: none; }
+    @keyframes comboPop { 0%{transform:scale(0.5)} 60%{transform:scale(1.2)} 100%{transform:scale(1)} }
+    .combo-fire { animation: fireShake 0.3s infinite alternate; }
+    @keyframes fireShake { 0%{transform:rotate(-5deg)} 100%{transform:rotate(5deg)} }
+
+    /* ── Progress Section ── */
+    .progress-section {
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .progress-meta {
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: var(--text-muted); font-weight: 600;
+    }
+    .progress-track {
+      height: 8px; background: var(--progress-bg);
+      border-radius: 50px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), #ff4d9e);
+      border-radius: 50px;
+      transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    /* ── Category Tabs ── */
+    .category-tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .category-tabs::-webkit-scrollbar { display: none; }
+    .cat-tab {
+      flex-shrink: 0;
+      background: var(--btn-bg); border: 1px solid var(--btn-border);
+      color: var(--text-secondary); border-radius: 50px;
+      padding: 6px 14px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; white-space: nowrap;
+      font-family: inherit;
+    }
+    .cat-tab:hover { background: var(--btn-hover); color: var(--text-primary); border-color: var(--accent); }
+    .cat-tab.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-color: transparent; color: #fff;
+      box-shadow: 0 4px 16px rgba(0,212,255,0.4);
+    }
+
+    /* ── Question Card ── */
+    .question-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      backdrop-filter: blur(24px);
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+      flex: 1;
+    }
+    .question-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), #ff4d9e);
+    }
+    .q-number {
+      font-size: 11px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .q-text {
+      font-size: clamp(17px, 4vw, 22px);
+      font-weight: 700; line-height: 1.6;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+    }
+    .q-blank {
+      display: inline-block;
+      color: var(--accent);
+      background: rgba(0,212,255,0.12);
+      border-bottom: 2px solid var(--accent);
+      padding: 0 4px; border-radius: 4px;
+      min-width: 60px; text-align: center;
+    }
+    .q-category-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase;
+      background: rgba(124,77,255,0.15);
+      border: 1px solid rgba(124,77,255,0.3);
+      color: var(--accent2);
+      border-radius: 50px; padding: 4px 10px;
+    }
+
+    /* ── Answer Buttons ── */
+    .answers-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .answer-btn {
+      background: var(--btn-bg);
+      border: 1.5px solid var(--btn-border);
+      color: var(--text-primary);
+      border-radius: 16px;
+      padding: 14px 12px;
+      font-size: 15px; font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      backdrop-filter: blur(12px);
+      font-family: inherit;
+      position: relative; overflow: hidden;
+      text-align: center; line-height: 1.3;
+    }
+    .answer-btn::before {
+      content: '';
+      position: absolute; top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+      transition: left 0.4s;
+    }
+    .answer-btn:hover::before { left: 100%; }
+    .answer-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      background: var(--btn-hover);
+      border-color: var(--accent);
+      box-shadow: 0 6px 20px rgba(0,212,255,0.25);
+      color: var(--text-primary);
+    }
+    .answer-btn:active:not(:disabled) { transform: scale(0.97); }
+    .answer-btn.correct-anim {
+      background: rgba(0,255,136,0.2) !important;
+      border-color: var(--green) !important;
+      color: var(--green) !important;
+      box-shadow: 0 0 30px rgba(0,255,136,0.4) !important;
+      animation: correctBounce 0.5s ease;
+    }
+    .answer-btn.wrong-anim {
+      background: rgba(255,71,87,0.2) !important;
+      border-color: var(--red) !important;
+      color: var(--red) !important;
+      animation: wrongShake 0.4s ease;
+    }
+    .answer-btn:disabled { cursor: not-allowed; opacity: 0.7; }
+    @keyframes correctBounce {
+      0%{transform:scale(1)} 30%{transform:scale(1.08)} 60%{transform:scale(0.96)} 100%{transform:scale(1)}
+    }
+    @keyframes wrongShake {
+      0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)}
+      60%{transform:translateX(-6px)} 80%{transform:translateX(6px)}
+    }
+
+    /* ── Bottom Bar ── */
+    .bottom-bar {
+      display: flex; gap: 8px; justify-content: center;
+    }
+
+    /* ── POPUPS ── */
+    .popup-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .popup-overlay.show { opacity: 1; pointer-events: all; }
+    .popup-card {
+      background: var(--popup-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 32px 28px;
+      max-width: 420px; width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 80px rgba(0,0,0,0.6);
+      transform: scale(0.85) translateY(20px);
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      backdrop-filter: blur(32px);
+      position: relative; overflow: hidden;
+    }
+    .popup-overlay.show .popup-card { transform: scale(1) translateY(0); }
+
+    .popup-icon { font-size: 64px; margin-bottom: 12px; display: block; animation: iconPop 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+    @keyframes iconPop { 0%{transform:scale(0) rotate(-20deg)} 100%{transform:scale(1) rotate(0deg)} }
+    .popup-title { font-size: 28px; font-weight: 900; margin-bottom: 8px; }
+    .popup-title.correct-title { color: var(--green); }
+    .popup-title.wrong-title { color: var(--red); }
+    .popup-sentence {
+      font-size: 15px; font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px; padding: 12px 16px;
+      margin: 14px 0; line-height: 1.6;
+    }
+    .popup-hint {
+      font-size: 13px; color: var(--text-muted);
+      display: flex; align-items: flex-start; gap: 8px;
+      text-align: left; margin-bottom: 16px;
+    }
+    .popup-points {
+      font-size: 22px; font-weight: 900;
+      background: linear-gradient(90deg, var(--gold), var(--orange));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 20px;
+    }
+    .popup-btn {
+      width: 100%; padding: 14px;
+      border: none; border-radius: 16px;
+      font-size: 16px; font-weight: 800;
+      cursor: pointer; font-family: inherit;
+      transition: all 0.2s;
+    }
+    .popup-btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      box-shadow: 0 6px 24px rgba(0,212,255,0.35);
+    }
+    .popup-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(0,212,255,0.5); }
+    .popup-btn-secondary {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--card-border);
+      color: var(--text-primary);
+      margin-top: 10px;
+    }
+    .popup-btn-secondary:hover { background: rgba(255,255,255,0.14); }
+
+    /* Game Over Popup */
+    .stars-row { font-size: 36px; margin-bottom: 12px; letter-spacing: 4px; }
+    .gameover-stats {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px; margin: 16px 0;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--card-border);
+      border-radius: 14px; padding: 12px;
+    }
+    .stat-box-label { font-size: 11px; color: var(--text-muted); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+    .stat-box-val { font-size: 22px; font-weight: 900; }
+    .score-input-wrap { position: relative; margin: 14px 0; }
+    .score-input {
+      width: 100%; padding: 12px 16px;
+      background: var(--input-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px; color: var(--text-primary);
+      font-size: 15px; font-family: inherit; font-weight: 600;
+      outline: none; transition: border-color 0.2s;
+    }
+    .score-input:focus { border-color: var(--accent); }
+    .score-input::placeholder { color: var(--text-muted); }
+
+    /* Leaderboard */
+    .leaderboard-list { margin: 16px 0; display: flex; flex-direction: column; gap: 8px; }
+    .lb-row {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--card-border);
+      border-radius: 12px; padding: 10px 14px;
+    }
+    .lb-rank { font-size: 18px; width: 28px; text-align: center; font-weight: 900; }
+    .lb-rank-1 { color: var(--gold); }
+    .lb-rank-2 { color: #c0c0c0; }
+    .lb-rank-3 { color: #cd7f32; }
+    .lb-name { flex: 1; font-weight: 700; text-align: left; }
+    .lb-score { font-weight: 800; color: var(--accent); }
+    .lb-empty { color: var(--text-muted); font-size: 14px; padding: 20px; }
+
+    /* ── Question card animations ── */
+    .question-card.slide-in { animation: slideIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+    @keyframes slideIn {
+      0%{opacity:0;transform:translateY(20px) scale(0.97)}
+      100%{opacity:1;transform:translateY(0) scale(1)}
+    }
+    .game-wrapper.screen-flash-green { animation: flashGreen 0.4s ease; }
+    .game-wrapper.screen-flash-red { animation: flashRed 0.4s ease; }
+    @keyframes flashGreen { 0%,100%{background:none} 50%{background:rgba(0,255,136,0.05)} }
+    @keyframes flashRed { 0%,100%{background:none} 50%{background:rgba(255,71,87,0.07)} }
+
+    /* ── Score floating text ── */
+    .float-pts {
+      position: fixed; font-size: 22px; font-weight: 900;
+      pointer-events: none; z-index: 2000;
+      animation: floatUp 1s ease forwards;
+    }
+    @keyframes floatUp {
+      0%{opacity:1;transform:translateY(0) scale(1)}
+      100%{opacity:0;transform:translateY(-80px) scale(1.3)}
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 400px) {
+      .game-wrapper { padding: 10px 10px 24px; gap: 10px; }
+      .answers-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .answer-btn { padding: 11px 8px; font-size: 13px; }
+      .q-text { font-size: 16px; }
+      .popup-card { padding: 24px 18px; }
+    }
+
+    /* ── Confetti particle ── */
+    .confetti { position: fixed; top: -10px; pointer-events: none; z-index: 3000; font-size: 18px; animation: confettiFall 2s ease forwards; }
+    @keyframes confettiFall {
+      0%{transform:translateY(0) rotate(0deg);opacity:1}
+      100%{transform:translateY(110vh) rotate(720deg);opacity:0}
+    }
+
+    /* ── Start screen ── */
+    #startScreen {
+      position: fixed; inset: 0; z-index: 900;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+      transition: opacity 0.5s;
+    }
+    #startScreen.hidden { opacity: 0; pointer-events: none; }
+    .logo-icon { font-size: 80px; animation: logoFloat 3s ease-in-out infinite alternate; }
+    @keyframes logoFloat { 0%{transform:translateY(0)} 100%{transform:translateY(-12px)} }
+    .logo-title {
+      font-size: clamp(32px, 8vw, 52px); font-weight: 900;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), #ff4d9e);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 8px;
+    }
+    .logo-sub { color: var(--text-muted); font-size: 15px; font-weight: 600; margin-bottom: 32px; }
+    .start-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px; padding: 28px 24px;
+      max-width: 400px; width: 100%;
+      backdrop-filter: blur(24px);
+    }
+    .start-label { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-align: left; letter-spacing: 1px; text-transform: uppercase; }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .mode-btn {
+      background: var(--btn-bg); border: 1.5px solid var(--btn-border);
+      color: var(--text-secondary); border-radius: 14px; padding: 12px 8px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      font-family: inherit; transition: all 0.2s; text-align: center;
+    }
+    .mode-btn:hover { border-color: var(--accent); color: var(--text-primary); background: var(--btn-hover); }
+    .mode-btn.selected {
+      background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(124,77,255,0.2));
+      border-color: var(--accent); color: var(--text-primary);
+      box-shadow: 0 4px 16px rgba(0,212,255,0.2);
+    }
+    .start-btn {
+      width: 100%; padding: 16px; border: none; border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; font-size: 18px; font-weight: 900;
+      cursor: pointer; font-family: inherit;
+      box-shadow: 0 6px 28px rgba(0,212,255,0.4);
+      transition: all 0.2s; margin-top: 8px;
+    }
+    .start-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(0,212,255,0.55); }
+
+    /* Lives warning pulse */
+    @keyframes livesWarn { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+    .lives-warn { animation: livesWarn 0.5s ease 3; }
+  </style>
+</head>
+<body>
+
+<!-- Stars background -->
+<div class="stars-bg" id="starsBg"></div>
+<!-- Orbs -->
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- ═══════════ START SCREEN ═══════════ -->
+<div id="startScreen">
+  <div class="logo-icon">📘</div>
+  <div class="logo-title" id="startTitle">Grammar Quest</div>
+  <div class="logo-sub" id="startSub">Master English Grammar Through Play</div>
+  <div class="start-card">
+    <div class="start-label" id="lblSelectCat">Select Category</div>
+    <div class="mode-grid" id="startCatGrid"></div>
+    <div class="start-label" id="lblSelectLevel" style="margin-top:8px">Starting Level</div>
+    <div class="mode-grid" id="startLevelGrid"></div>
+    <div style="display:flex;gap:8px;margin-top:10px;margin-bottom:10px">
+      <button class="ctrl-btn" id="startThemeBtn" style="flex:1" onclick="toggleTheme()"></button>
+      <button class="ctrl-btn" id="startLangBtn" style="flex:1" onclick="toggleLang()"></button>
+    </div>
+    <button class="start-btn" id="startPlayBtn" onclick="startGame()"></button>
+  </div>
+</div>
+
+<!-- ═══════════ MAIN GAME ═══════════ -->
+<div class="game-wrapper" id="gameWrapper">
+
+  <!-- Top controls -->
+  <div class="top-controls">
+    <button class="ctrl-btn" onclick="showLeaderboard()"><i class="bi bi-trophy"></i><span id="lblLeaderboard">Leaderboard</span></button>
+    <div style="display:flex;gap:6px">
+      <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn"></button>
+      <button class="ctrl-btn" onclick="toggleLang()" id="langBtn"></button>
+      <button class="ctrl-btn" onclick="goHome()" title="Home"><i class="bi bi-house"></i></button>
+    </div>
+  </div>
+
+  <!-- Header: Hearts | Level | Timer -->
+  <div class="game-header">
+    <div class="hearts-display" id="heartsDisplay"></div>
+    <div class="level-badge">
+      <div class="level-label" id="lblLevel">Level</div>
+      <div class="level-value" id="levelValue">1 · Easy</div>
+    </div>
+    <div class="timer-ring-wrap">
+      <svg class="timer-svg" width="56" height="56" viewBox="0 0 56 56">
+        <circle class="timer-bg" cx="28" cy="28" r="22"/>
+        <circle class="timer-arc" id="timerArc" cx="28" cy="28" r="22"/>
+      </svg>
+      <div class="timer-text" id="timerText">20</div>
+    </div>
+  </div>
+
+  <!-- Score + Combo -->
+  <div class="score-combo-row">
+    <div class="score-display">
+      <span class="score-pts" id="lblScore">Score</span><br>
+      <span class="score-num" id="scoreValue">0</span>
+    </div>
+    <div class="combo-badge hidden" id="comboBadge">
+      <span class="combo-fire">🔥</span>
+      <span id="comboText">x2 Combo</span>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-section">
+    <div class="progress-meta">
+      <span id="progressLabel">Question 1 / 10</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- Category tabs -->
+  <div class="category-tabs" id="categoryTabs"></div>
+
+  <!-- Question Card -->
+  <div class="question-card" id="questionCard">
+    <div class="q-number" id="qNumber">Q1</div>
+    <div class="q-text" id="qText"></div>
+    <div style="display:flex;justify-content:flex-end">
+      <div class="q-category-tag" id="qCatTag"><i class="bi bi-tag"></i> <span id="qCatLabel"></span></div>
+    </div>
+  </div>
+
+  <!-- Answer Buttons -->
+  <div class="answers-grid" id="answersGrid"></div>
+
+  <!-- Bottom bar -->
+  <div class="bottom-bar">
+    <button class="ctrl-btn" onclick="showLeaderboard()"><i class="bi bi-trophy-fill" style="color:var(--gold)"></i> <span id="lblLB2">Top Scores</span></button>
+    <button class="ctrl-btn" onclick="skipQuestion()"><i class="bi bi-skip-forward"></i> <span id="lblSkip">Skip</span></button>
+  </div>
+</div>
+
+<!-- ═══════════ RESULT POPUP ═══════════ -->
+<div class="popup-overlay" id="resultPopup">
+  <div class="popup-card">
+    <span class="popup-icon" id="resultIcon">✅</span>
+    <div class="popup-title" id="resultTitle">Correct!</div>
+    <div class="popup-sentence" id="resultSentence"></div>
+    <div class="popup-hint" id="resultHint"></div>
+    <div class="popup-points" id="resultPoints">+10 pts</div>
+    <button class="popup-btn popup-btn-primary" onclick="nextQuestion()" id="resultNextBtn">Next Question →</button>
+  </div>
+</div>
+
+<!-- ═══════════ GAME OVER POPUP ═══════════ -->
+<div class="popup-overlay" id="gameOverPopup">
+  <div class="popup-card">
+    <div class="stars-row" id="gameOverStars">⭐⭐⭐</div>
+    <div class="popup-title" id="gameOverTitle">Game Over!</div>
+    <div class="gameover-stats" id="gameOverStats"></div>
+    <div class="score-input-wrap">
+      <input type="text" class="score-input" id="playerNameInput" placeholder="Your name..." maxlength="20">
+    </div>
+    <button class="popup-btn popup-btn-primary" onclick="saveAndRestart()" id="btnSaveScore">💾 Save & Play Again</button>
+    <button class="popup-btn popup-btn-secondary" onclick="restartGame()" id="btnPlayAgain">▶ Play Again</button>
+  </div>
+</div>
+
+<!-- ═══════════ LEADERBOARD POPUP ═══════════ -->
+<div class="popup-overlay" id="leaderboardPopup">
+  <div class="popup-card">
+    <span style="font-size:48px">🏆</span>
+    <div class="popup-title" id="lbTitle" style="margin-bottom:4px">Leaderboard</div>
+    <div class="leaderboard-list" id="leaderboardList"></div>
+    <button class="popup-btn popup-btn-primary" onclick="closePopup('leaderboardPopup')" id="btnCloseLB">Close</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ═══════════════════════════════════
+// DATA
+// ═══════════════════════════════════
+const CATEGORIES = ['mixed','tense','modal','preposition','vocabulary'];
+
+const questions = [
+  // TENSE
+  {s:"She ____ to school every day.",o:["go","goes","gone","going"],a:"goes",h:"Present Simple (he/she/it = verb+s)",c:"tense"},
+  {s:"They ____ dinner when I arrived.",o:["have","has","were having","will have"],a:"were having",h:"Past Continuous (interrupted action)",c:"tense"},
+  {s:"I ____ my homework already.",o:["did","do","have done","had do"],a:"have done",h:"Present Perfect (completed with present relevance)",c:"tense"},
+  {s:"We ____ in Phnom Penh next year.",o:["lives","will live","lived","living"],a:"will live",h:"Future Simple (future plans)",c:"tense"},
+  {s:"He ____ for 2 hours when I called him.",o:["has studied","was studying","is studying","studies"],a:"was studying",h:"Past Continuous (duration in the past)",c:"tense"},
+  {s:"She ____ a movie now.",o:["watch","watched","is watching","watches"],a:"is watching",h:"Present Continuous (action happening now)",c:"tense"},
+  {s:"He ____ already ____ the work.",o:["has, done","have, did","is, doing","was, did"],a:"has, done",h:"Present Perfect (has/have + past participle)",c:"tense"},
+  {s:"We ____ to Paris last summer.",o:["went","go","gone","going"],a:"went",h:"Past Simple (completed action)",c:"tense"},
+  {s:"The train ____ by the time we got to the station.",o:["had left","left","has left","is leaving"],a:"had left",h:"Past Perfect (action before another past action)",c:"tense"},
+  {s:"I ____ him for five years.",o:["have known","know","knew","had know"],a:"have known",h:"Present Perfect (duration from past to present)",c:"tense"},
+  {s:"By next year, she ____ in London for a decade.",o:["will have lived","has lived","lives","had lived"],a:"will have lived",h:"Future Perfect (action completed before a future time)",c:"tense"},
+  {s:"They ____ their project before the deadline.",o:["will finish","will have finished","finish","have finishing"],a:"will have finished",h:"Future Perfect (completed before future time)",c:"tense"},
+  {s:"We ____ to the party if we had known.",o:["would have gone","will go","have gone","would go"],a:"would have gone",h:"Third Conditional (past unreal condition)",c:"tense"},
+  {s:"They ____ in this company since 2010.",o:["have worked","worked","work","had worked"],a:"have worked",h:"Present Perfect (started past, continues now)",c:"tense"},
+  {s:"I ____ dinner when you called.",o:["was making","make","made","am making"],a:"was making",h:"Past Continuous (interrupted action)",c:"tense"},
+  {s:"She ____ when I saw her.",o:["was crying","cries","cried","is crying"],a:"was crying",h:"Past Continuous (in progress at specific past time)",c:"tense"},
+  {s:"He ____ a book when the lights went out.",o:["was reading","read","is reading","reads"],a:"was reading",h:"Past Continuous (interrupted action)",c:"tense"},
+  {s:"We ____ a new language this year.",o:["are learning","learned","learning","have learning"],a:"are learning",h:"Present Continuous (temporary action in progress)",c:"tense"},
+  {s:"By 2030, scientists ____ discovered a cure.",o:["will have","have","had","will"],a:"will have",h:"Future Perfect (will have + past participle)",c:"tense"},
+  {s:"She ____ visited Paris twice.",o:["has","had","have","was"],a:"has",h:"Present Perfect (has/have + past participle)",c:"tense"},
+  {s:"They ____ just finished their meal.",o:["have","had","has","were"],a:"have",h:"Present Perfect (plural + have + past participle)",c:"tense"},
+  {s:"He ____ left when I arrived.",o:["had","has","have","was"],a:"had",h:"Past Perfect (had + past participle)",c:"tense"},
+  {s:"If I were you, I ____ that.",o:["would do","will do","did","do"],a:"would do",h:"Second Conditional (hypothetical present/future)",c:"tense"},
+  {s:"Last night, I ____ a strange dream.",o:["had","have","has","was"],a:"had",h:"Past Simple (completed action)",c:"tense"},
+  {s:"The book ____ by a famous author.",o:["was written","wrote","has written","is writing"],a:"was written",h:"Passive Voice (was/were + past participle)",c:"tense"},
+  {s:"If it rains, we ____ at home.",o:["will stay","stay","stayed","would stay"],a:"will stay",h:"First Conditional (real possibility)",c:"tense"},
+  {s:"If I ____ rich, I would travel the world.",o:["were","am","was","have been"],a:"were",h:"Second Conditional (use 'were' for all subjects)",c:"tense"},
+  {s:"If you heat ice, it ____.",o:["melts","melted","will melt","would melt"],a:"melts",h:"Zero Conditional (general truth)",c:"tense"},
+  {s:"If they had arrived earlier, they ____ the show.",o:["would have seen","saw","had seen","see"],a:"would have seen",h:"Third Conditional (past unreal condition)",c:"tense"},
+  {s:"I ____ to the gym every morning.",o:["go","went","gone","going"],a:"go",h:"Present Simple (habitual action)",c:"tense"},
+  {s:"She ____ a book right now.",o:["is reading","reads","read","has read"],a:"is reading",h:"Present Continuous (action happening now)",c:"tense"},
+  {s:"By 2050, robots ____ many jobs.",o:["will replace","replace","replaced","have replaced"],a:"will replace",h:"Future Simple (prediction)",c:"tense"},
+  {s:"The sun ____ in the east.",o:["rises","rose","has risen","will rise"],a:"rises",h:"Present Simple (general truth)",c:"tense"},
+  {s:"We ____ dinner when the phone rang.",o:["were eating","ate","have eaten","will eat"],a:"were eating",h:"Past Continuous (interrupted action)",c:"tense"},
+  {s:"He ____ his homework before going out.",o:["finished","finishes","has finished","will finish"],a:"finished",h:"Past Simple (completed action)",c:"tense"},
+
+  // MODAL VERBS
+  {s:"You ____ stop at a red light.",o:["must","can","may","might"],a:"must",h:"Modal Verb: 'must' = strong obligation (law/rule)",c:"modal"},
+  {s:"She ____ speak three languages.",o:["can","must","should","has to"],a:"can",h:"Modal Verb: 'can' = ability",c:"modal"},
+  {s:"We ____ arrive on time, or we'll miss the train.",o:["must","can","may","could"],a:"must",h:"Modal Verb: 'must' = necessity",c:"modal"},
+  {s:"He ____ be at home; his car is here.",o:["might","must","can","should"],a:"must",h:"Modal Verb: 'must' = logical certainty",c:"modal"},
+  {s:"You ____ try this dish; it's delicious!",o:["should","must","can","may"],a:"should",h:"Modal Verb: 'should' = recommendation",c:"modal"},
+  {s:"It's very cold. You ____ wear a coat.",o:["should","must","might","can"],a:"should",h:"Modal Verb: 'should' = advice",c:"modal"},
+  {s:"____ I open the window? It's hot here.",o:["May","Must","Should","Would"],a:"May",h:"Modal Verb: 'May I' = polite permission request",c:"modal"},
+  {s:"Students ____ use their phones in class.",o:["must not","should","can","might"],a:"must not",h:"Modal Verb: 'must not' = prohibition",c:"modal"},
+  {s:"You don't ____ pay; it's free.",o:["have to","must","should","need"],a:"have to",h:"Modal Verb: 'don't have to' = not necessary",c:"modal"},
+  {s:"She ____ be tired; she worked all night.",o:["must","can","may","would"],a:"must",h:"Modal Verb: 'must' = logical deduction",c:"modal"},
+  {s:"He ____ swim when he was 5 years old.",o:["could","can","should","must"],a:"could",h:"Modal Verb: 'could' = past ability",c:"modal"},
+  {s:"____ you help me carry this box?",o:["Could","Must","Should","May"],a:"Could",h:"Modal Verb: 'Could you' = polite request",c:"modal"},
+  {s:"You ____ smoke in the hospital.",o:["must not","don't have to","can","may"],a:"must not",h:"Modal Verb: 'must not' = strong prohibition",c:"modal"},
+  {s:"It ____ rain later; the sky is dark.",o:["might","must","can","will"],a:"might",h:"Modal Verb: 'might' = weak possibility",c:"modal"},
+  {s:"We ____ be quiet in the library.",o:["must","might","could","would"],a:"must",h:"Modal Verb: 'must' = rule/obligation",c:"modal"},
+
+  // PREPOSITIONS
+  {s:"She is very good ____ playing the piano.",o:["at","in","on","for"],a:"at",h:"Preposition: good AT + skill/activity",c:"preposition"},
+  {s:"He arrived ____ time for the meeting.",o:["on","in","at","by"],a:"on",h:"Preposition: on time = punctual",c:"preposition"},
+  {s:"I've been waiting ____ two hours.",o:["for","since","during","in"],a:"for",h:"Preposition: 'for' + duration of time",c:"preposition"},
+  {s:"She lives ____ 42 Main Street.",o:["on","in","at","by"],a:"on",h:"Preposition: live ON a street",c:"preposition"},
+  {s:"He is interested ____ astronomy.",o:["in","on","at","with"],a:"in",h:"Preposition: interested IN + noun",c:"preposition"},
+  {s:"They arrived ____ Monday morning.",o:["on","in","at","by"],a:"on",h:"Preposition: ON + days of the week",c:"preposition"},
+  {s:"I'll meet you ____ the airport.",o:["at","in","on","by"],a:"at",h:"Preposition: AT + specific locations",c:"preposition"},
+  {s:"She has been studying ____ 2019.",o:["since","for","during","in"],a:"since",h:"Preposition: 'since' + specific point in time",c:"preposition"},
+  {s:"The meeting is ____ 3 PM.",o:["at","in","on","by"],a:"at",h:"Preposition: AT + specific time",c:"preposition"},
+  {s:"We walked ____ the park.",o:["through","across","over","along"],a:"through",h:"Preposition: 'through' = from one side to the other",c:"preposition"},
+  {s:"The cat jumped ____ the fence.",o:["over","above","across","through"],a:"over",h:"Preposition: 'over' = across the top of",c:"preposition"},
+  {s:"Please put the book ____ the shelf.",o:["on","in","at","over"],a:"on",h:"Preposition: ON a surface",c:"preposition"},
+  {s:"She depends ____ her parents for money.",o:["on","in","at","for"],a:"on",h:"Preposition: depend ON",c:"preposition"},
+  {s:"He congratulated me ____ my promotion.",o:["on","for","in","at"],a:"on",h:"Preposition: congratulate ON + achievement",c:"preposition"},
+  {s:"I was born ____ April.",o:["in","on","at","during"],a:"in",h:"Preposition: IN + months/years/seasons",c:"preposition"},
+  {s:"They ran ____ the bridge.",o:["across","through","over","along"],a:"across",h:"Preposition: 'across' = from one side to another (flat surface)",c:"preposition"},
+  {s:"She is afraid ____ spiders.",o:["of","from","about","by"],a:"of",h:"Preposition: afraid OF",c:"preposition"},
+  {s:"He apologized ____ being late.",o:["for","about","to","on"],a:"for",h:"Preposition: apologize FOR + gerund",c:"preposition"},
+
+  // VOCABULARY
+  {s:"The opposite of 'ancient' is ____.",o:["modern","old","historic","classic"],a:"modern",h:"Vocabulary: Antonyms — ancient ↔ modern",c:"vocabulary"},
+  {s:"Which word means 'very happy'?",o:["delighted","worried","tired","confused"],a:"delighted",h:"Vocabulary: 'delighted' = extremely happy",c:"vocabulary"},
+  {s:"A synonym for 'big' is ____.",o:["large","small","tiny","narrow"],a:"large",h:"Vocabulary: Synonyms — big = large",c:"vocabulary"},
+  {s:"The word '____' means to move very quickly.",o:["dash","stroll","wander","trudge"],a:"dash",h:"Vocabulary: 'dash' = run quickly",c:"vocabulary"},
+  {s:"Which word means 'to make better'?",o:["improve","worsen","remain","destroy"],a:"improve",h:"Vocabulary: 'improve' = to make better",c:"vocabulary"},
+  {s:"A '____' is a person who designs buildings.",o:["architect","lawyer","pilot","chef"],a:"architect",h:"Vocabulary: Professional nouns",c:"vocabulary"},
+  {s:"The opposite of 'generous' is ____.",o:["stingy","kind","brave","clever"],a:"stingy",h:"Vocabulary: Antonyms — generous ↔ stingy",c:"vocabulary"},
+  {s:"Which word means 'to officially end or cancel'?",o:["abolish","create","maintain","extend"],a:"abolish",h:"Vocabulary: 'abolish' = to formally end something",c:"vocabulary"},
+  {s:"A '____' feeling means you understand others' pain.",o:["empathetic","jealous","arrogant","reckless"],a:"empathetic",h:"Vocabulary: 'empathetic' = understanding others' feelings",c:"vocabulary"},
+  {s:"'Abundant' means having ____.",o:["plenty","nothing","little","some"],a:"plenty",h:"Vocabulary: 'abundant' = existing in large quantities",c:"vocabulary"},
+  {s:"The word '____' describes something that lasts forever.",o:["eternal","brief","temporary","occasional"],a:"eternal",h:"Vocabulary: 'eternal' = lasting forever",c:"vocabulary"},
+  {s:"Which word means 'to formally disagree'?",o:["object","agree","accept","comply"],a:"object",h:"Vocabulary: 'object' (verb) = to formally oppose",c:"vocabulary"},
+];
+
+// ═══════════════════════════════════
+// I18N
+// ═══════════════════════════════════
+const i18n = {
+  en: {
+    gameTitle: "Grammar Quest",
+    gameSub: "Master English Grammar Through Play",
+    selectCat: "SELECT CATEGORY", selectLevel: "STARTING LEVEL",
+    play: "▶  Play Now",
+    score: "SCORE", level: "LEVEL", skip: "Skip",
+    leaderboard: "Leaderboard", topScores: "Top Scores",
+    correct: "Correct! 🎉", wrong: "Wrong! 😔",
+    nextQ: "Next Question →",
+    fullSentence: "Full sentence:", hint: "💡 Grammar Tip:",
+    gameOver: "Round Complete!",
+    yourScore: "FINAL SCORE", savePlay: "💾 Save & Play Again", playAgain: "▶ Play Again",
+    enterName: "Enter your name...",
+    correct_c: "Correct", wrong_c: "Wrong", level_c: "Level Reached", combo_c: "Best Combo",
+    lbTitle: "🏆 Leaderboard", lbClose: "Close",
+    noScores: "No scores yet. Be the first!",
+    timeUp: "⏱️ Time's Up!",
+    progress: "Question",
+    of: "/",
+    levels: ["Easy","Medium","Hard","Expert","Master"],
+    cats: {mixed:"🎲 Mixed",tense:"⏰ Tense",modal:"💬 Modal",preposition:"📍 Preposition",vocabulary:"📖 Vocabulary"},
+    dark: "🌙 Dark", light: "☀️ Light", km: "🇰🇭 KM", en: "🇺🇸 EN",
+    q: "Q"
+  },
+  km: {
+    gameTitle: "ល្បែងវេយ្យាករណ៍",
+    gameSub: "រៀនភាសាអង់គ្លេសតាមរយៈការលេង",
+    selectCat: "ជ្រើសប្រភេទ", selectLevel: "ជ្រើសកម្រិត",
+    play: "▶  ចាប់ផ្ដើម",
+    score: "ពិន្ទុ", level: "កម្រិត", skip: "រំលង",
+    leaderboard: "តារាងពិន្ទុ", topScores: "ពិន្ទុខ្ពស់",
+    correct: "ត្រឹមត្រូវ! 🎉", wrong: "មិនត្រូវ! 😔",
+    nextQ: "សំណួរបន្ទាប់ →",
+    fullSentence: "ប្រយោគពេញ:", hint: "💡 ប្រយោគ:",
+    gameOver: "ហ្គេមចប់!",
+    yourScore: "ពិន្ទុសរុប", savePlay: "💾 រក្សាទុក & លេងម្ដងទៀត", playAgain: "▶ លេងម្ដងទៀត",
+    enterName: "វាយឈ្មោះរបស់អ្នក...",
+    correct_c: "ត្រឹមត្រូវ", wrong_c: "មិនត្រូវ", level_c: "កម្រិតដល់", combo_c: "Combo ល្អ",
+    lbTitle: "🏆 តារាងពិន្ទុ", lbClose: "បិទ",
+    noScores: "មិនទាន់មានពិន្ទុ. ចូររៀបចំ!",
+    timeUp: "⏱️ អស់ពេល!",
+    progress: "សំណួរ",
+    of: "/",
+    levels: ["ងាយ","មធ្យម","ពិបាក","អ្នកជំនាញ","មហា"],
+    cats: {mixed:"🎲 ចម្រុះ",tense:"⏰ Tense",modal:"💬 Modal",preposition:"📍 Preposition",vocabulary:"📖 ពាក្យ"},
+    dark: "🌙 ងងឹត", light: "☀️ ភ្លឺ", km: "🇰🇭 ខ្មែរ", en: "🇺🇸 English",
+    q: "ស"
+  }
+};
+
+// ═══════════════════════════════════
+// GAME STATE
+// ═══════════════════════════════════
+let lang = localStorage.getItem('gq_lang') || 'en';
+let theme = localStorage.getItem('gq_theme') || 'dark';
+let selectedCat = 'mixed';
+let selectedStartLevel = 0;
+
+let gameState = {
+  lives: 3, score: 0, combo: 0, maxCombo: 0,
+  level: 1, correct: 0, wrong: 0,
+  questionIndex: 0, totalQuestions: 10,
+  queue: [], timerVal: 30, timerInterval: null,
+  answered: false, skips: 2
+};
+
+const LEVEL_CONFIG = [
+  {time:30, pts:10, name:0},
+  {time:25, pts:15, name:1},
+  {time:20, pts:20, name:2},
+  {time:15, pts:25, name:3},
+  {time:10, pts:30, name:4}
+];
+
+// Audio context
+let audioCtx = null;
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function playTone(freqs, duration, type = 'sine', vol = 0.25) {
+  try {
+    const ctx = getAudio();
+    const gain = ctx.createGain();
+    gain.connect(ctx.destination);
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    freqs.forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.connect(gain);
+      osc.frequency.setValueAtTime(f, ctx.currentTime + i * (duration / freqs.length));
+      osc.start(ctx.currentTime + i * (duration / freqs.length));
+      osc.stop(ctx.currentTime + duration);
+    });
+  } catch(e) {}
+}
+function sfxCorrect() { playTone([523.25,659.25,783.99], 0.5, 'sine', 0.2); }
+function sfxWrong()   { playTone([200,150,100], 0.45, 'sawtooth', 0.15); }
+function sfxCombo()   { playTone([659.25,783.99,1046.5], 0.5, 'sine', 0.22); }
+function sfxTimeWarn(){ playTone([440], 0.2, 'square', 0.1); }
+function sfxLevelUp() { playTone([523,659,784,1047], 0.8, 'sine', 0.25); }
+function sfxClick()   { playTone([880], 0.08, 'sine', 0.1); }
+
+// ═══════════════════════════════════
+// STARS INIT
+// ═══════════════════════════════════
+function initStars() {
+  const bg = document.getElementById('starsBg');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s`;
+    bg.appendChild(s);
+  }
+}
+
+// ═══════════════════════════════════
+// LANGUAGE & THEME
+// ═══════════════════════════════════
+function t(key) { return i18n[lang][key] || i18n.en[key]; }
+
+function applyLang() {
+  const T = i18n[lang];
+  document.getElementById('startTitle').textContent = T.gameTitle;
+  document.getElementById('startSub').textContent = T.gameSub;
+  document.getElementById('lblSelectCat').textContent = T.selectCat;
+  document.getElementById('lblSelectLevel').textContent = T.selectLevel;
+  document.getElementById('startPlayBtn').textContent = T.play;
+  document.getElementById('lblLeaderboard').textContent = T.leaderboard;
+  document.getElementById('lblLB2').textContent = T.topScores;
+  document.getElementById('lblSkip').textContent = T.skip;
+  document.getElementById('lblScore').textContent = T.score;
+  document.getElementById('lblLevel').textContent = T.level;
+  document.getElementById('lbTitle').textContent = T.lbTitle;
+  document.getElementById('btnCloseLB').textContent = T.lbClose;
+  document.getElementById('resultNextBtn').textContent = T.nextQ;
+  document.getElementById('btnSaveScore').textContent = T.savePlay;
+  document.getElementById('btnPlayAgain').textContent = T.playAgain;
+  document.getElementById('playerNameInput').placeholder = T.enterName;
+  const themeLabel = theme === 'dark' ? T.light : T.dark;
+  const langLabel = lang === 'en' ? T.km : T.en;
+  document.getElementById('themeBtn').textContent = themeLabel;
+  document.getElementById('startThemeBtn').textContent = themeLabel;
+  document.getElementById('langBtn').textContent = langLabel;
+  document.getElementById('startLangBtn').textContent = langLabel;
+  buildStartGrids();
+  updateCategoryTabs();
+}
+
+function toggleTheme() {
+  sfxClick();
+  theme = theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('gq_theme', theme);
+  applyLang();
+}
+
+function toggleLang() {
+  sfxClick();
+  lang = lang === 'en' ? 'km' : 'en';
+  localStorage.setItem('gq_lang', lang);
+  applyLang();
+}
+
+// ═══════════════════════════════════
+// START SCREEN
+// ═══════════════════════════════════
+function buildStartGrids() {
+  const T = i18n[lang];
+  // Category grid
+  const cg = document.getElementById('startCatGrid');
+  cg.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'mode-btn' + (selectedCat === cat ? ' selected' : '');
+    btn.textContent = T.cats[cat];
+    btn.onclick = () => { sfxClick(); selectedCat = cat; buildStartGrids(); };
+    cg.appendChild(btn);
+  });
+  // Level grid
+  const lg = document.getElementById('startLevelGrid');
+  lg.innerHTML = '';
+  T.levels.forEach((lv, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'mode-btn' + (selectedStartLevel === i ? ' selected' : '');
+    btn.textContent = `${i+1}. ${lv}`;
+    btn.onclick = () => { sfxClick(); selectedStartLevel = i; buildStartGrids(); };
+    lg.appendChild(btn);
+  });
+}
+
+function startGame() {
+  sfxClick();
+  document.getElementById('startScreen').classList.add('hidden');
+  initGameState();
+  loadQuestion();
+}
+
+function goHome() {
+  clearTimer();
+  document.getElementById('startScreen').classList.remove('hidden');
+  closePopup('resultPopup');
+  closePopup('gameOverPopup');
+}
+
+// ═══════════════════════════════════
+// GAME LOGIC
+// ═══════════════════════════════════
+function initGameState() {
+  gameState.lives = 3;
+  gameState.score = 0;
+  gameState.combo = 0;
+  gameState.maxCombo = 0;
+  gameState.level = selectedStartLevel + 1;
+  gameState.correct = 0;
+  gameState.wrong = 0;
+  gameState.questionIndex = 0;
+  gameState.totalQuestions = 10;
+  gameState.answered = false;
+  gameState.skips = 2;
+  // Build queue
+  let pool = selectedCat === 'mixed' ? [...questions] : questions.filter(q => q.c === selectedCat);
+  if (pool.length === 0) pool = [...questions];
+  gameState.queue = shuffle(pool).slice(0, Math.min(gameState.totalQuestions, pool.length));
+  if (gameState.queue.length < gameState.totalQuestions) {
+    // repeat if not enough
+    while (gameState.queue.length < gameState.totalQuestions) {
+      gameState.queue.push(...shuffle(pool));
+    }
+    gameState.queue = gameState.queue.slice(0, gameState.totalQuestions);
+  }
+  updateHUD();
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function updateHUD() {
+  const T = i18n[lang];
+  const cfg = LEVEL_CONFIG[Math.min(gameState.level - 1, 4)];
+  document.getElementById('scoreValue').textContent = gameState.score.toLocaleString();
+  document.getElementById('levelValue').textContent = `${gameState.level} · ${T.levels[Math.min(gameState.level-1,4)]}`;
+  // Hearts
+  const hd = document.getElementById('heartsDisplay');
+  hd.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const span = document.createElement('span');
+    span.className = 'heart' + (i >= gameState.lives ? ' lost' : '');
+    span.textContent = '❤️';
+    hd.appendChild(span);
+  }
+  // Combo
+  const cb = document.getElementById('comboBadge');
+  if (gameState.combo >= 3) {
+    const mult = gameState.combo >= 5 ? 3 : 2;
+    document.getElementById('comboText').textContent = `x${mult} Combo`;
+    cb.classList.remove('hidden');
+  } else {
+    cb.classList.add('hidden');
+  }
+  updateCategoryTabs();
+}
+
+function updateCategoryTabs() {
+  const T = i18n[lang];
+  const tabs = document.getElementById('categoryTabs');
+  tabs.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-tab' + (selectedCat === cat ? ' active' : '');
+    btn.textContent = T.cats[cat];
+    btn.onclick = () => {
+      sfxClick();
+      selectedCat = cat;
+      // Rebuild queue mid-game
+      let pool = cat === 'mixed' ? [...questions] : questions.filter(q => q.c === cat);
+      if (pool.length === 0) pool = [...questions];
+      const remaining = gameState.totalQuestions - gameState.questionIndex;
+      const newTail = shuffle(pool).slice(0, remaining);
+      gameState.queue = [...gameState.queue.slice(0, gameState.questionIndex), ...newTail];
+      updateCategoryTabs();
+      loadQuestion();
+    };
+    tabs.appendChild(btn);
+  });
+}
+
+function loadQuestion() {
+  clearTimer();
+  if (gameState.questionIndex >= gameState.queue.length) {
+    endGame(); return;
+  }
+  const q = gameState.queue[gameState.questionIndex];
+  const T = i18n[lang];
+  // Progress
+  const pct = Math.round((gameState.questionIndex / gameState.totalQuestions) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressLabel').textContent = `${T.progress} ${gameState.questionIndex+1} ${T.of} ${gameState.totalQuestions}`;
+  // Q number
+  document.getElementById('qNumber').textContent = `${T.q}${gameState.questionIndex+1}`;
+  // Question text with blank highlighted
+  const highlighted = q.s.replace('____', `<span class="q-blank">____</span>`);
+  document.getElementById('qText').innerHTML = highlighted;
+  // Category tag
+  document.getElementById('qCatLabel').textContent = T.cats[q.c];
+  // Slide in animation
+  const card = document.getElementById('questionCard');
+  card.classList.remove('slide-in');
+  void card.offsetWidth;
+  card.classList.add('slide-in');
+  // Answers
+  const grid = document.getElementById('answersGrid');
+  grid.innerHTML = '';
+  shuffle(q.o).forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(opt, btn, q);
+    grid.appendChild(btn);
+  });
+  gameState.answered = false;
+  startTimer();
+}
+
+function checkAnswer(selected, btnEl, q) {
+  if (gameState.answered) return;
+  gameState.answered = true;
+  clearTimer();
+  const correct = selected === q.a;
+  // Disable all buttons, highlight
+  const allBtns = document.querySelectorAll('.answer-btn');
+  allBtns.forEach(b => {
+    b.disabled = true;
+    if (b.textContent === q.a) b.classList.add('correct-anim');
+  });
+  if (!correct) btnEl.classList.add('wrong-anim');
+  const cfg = LEVEL_CONFIG[Math.min(gameState.level - 1, 4)];
+  if (correct) {
+    gameState.combo++;
+    gameState.maxCombo = Math.max(gameState.maxCombo, gameState.combo);
+    const mult = gameState.combo >= 5 ? 3 : gameState.combo >= 3 ? 2 : 1;
+    const pts = cfg.pts * mult;
+    gameState.score += pts;
+    gameState.correct++;
+    sfxCorrect();
+    if (gameState.combo >= 3) sfxCombo();
+    spawnFloatPts(`+${pts}`, btnEl, '#00ff88');
+    // Level up every 5 correct
+    if (gameState.correct % 5 === 0 && gameState.level < 5) {
+      gameState.level++;
+      sfxLevelUp();
+    }
+    flashScreen('green');
+    setTimeout(() => showResultPopup(true, q, pts), 400);
+  } else {
+    gameState.combo = 0;
+    gameState.wrong++;
+    gameState.lives--;
+    sfxWrong();
+    flashScreen('red');
+    shakeHearts();
+    if (gameState.lives <= 0) {
+      setTimeout(() => endGame(), 600);
+    } else {
+      setTimeout(() => showResultPopup(false, q, 0), 400);
+    }
+  }
+  updateHUD();
+}
+
+function showResultPopup(isCorrect, q, pts) {
+  const T = i18n[lang];
+  document.getElementById('resultIcon').textContent = isCorrect ? '✅' : '❌';
+  document.getElementById('resultTitle').textContent = isCorrect ? T.correct : T.wrong;
+  document.getElementById('resultTitle').className = 'popup-title ' + (isCorrect ? 'correct-title' : 'wrong-title');
+  const fullSent = q.s.replace('____', `<strong style="color:var(--${isCorrect?'green':'red'})">${q.a}</strong>`);
+  document.getElementById('resultSentence').innerHTML = `${T.fullSentence} ${fullSent}`;
+  document.getElementById('resultHint').innerHTML = `${T.hint} ${q.h}`;
+  document.getElementById('resultPoints').textContent = isCorrect ? `+${pts} pts` : '';
+  openPopup('resultPopup');
+}
+
+function nextQuestion() {
+  sfxClick();
+  closePopup('resultPopup');
+  gameState.questionIndex++;
+  if (gameState.questionIndex >= gameState.totalQuestions) {
+    endGame();
+  } else {
+    loadQuestion();
+  }
+}
+
+function skipQuestion() {
+  if (gameState.skips <= 0 || gameState.answered) return;
+  sfxClick();
+  gameState.skips--;
+  gameState.combo = 0;
+  gameState.questionIndex++;
+  updateHUD();
+  if (gameState.questionIndex >= gameState.totalQuestions) {
+    endGame();
+  } else {
+    loadQuestion();
+  }
+  document.getElementById('lblSkip').textContent = `${t('skip')} (${gameState.skips})`;
+}
+
+// ═══════════════════════════════════
+// TIMER
+// ═══════════════════════════════════
+function startTimer() {
+  const cfg = LEVEL_CONFIG[Math.min(gameState.level - 1, 4)];
+  gameState.timerVal = cfg.time;
+  updateTimerUI();
+  gameState.timerInterval = setInterval(() => {
+    gameState.timerVal--;
+    updateTimerUI();
+    if (gameState.timerVal <= 5) sfxTimeWarn();
+    if (gameState.timerVal <= 0) {
+      clearTimer();
+      timeUp();
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const cfg = LEVEL_CONFIG[Math.min(gameState.level - 1, 4)];
+  const maxTime = cfg.time;
+  const ratio = gameState.timerVal / maxTime;
+  const circumference = 138.23;
+  const offset = circumference * (1 - ratio);
+  const arc = document.getElementById('timerArc');
+  const txt = document.getElementById('timerText');
+  arc.style.strokeDashoffset = offset;
+  txt.textContent = gameState.timerVal;
+  arc.className = 'timer-arc' + (gameState.timerVal <= 5 ? ' danger' : gameState.timerVal <= 10 ? ' warning' : '');
+  txt.className = 'timer-text' + (gameState.timerVal <= 5 ? ' danger' : '');
+}
+
+function clearTimer() {
+  if (gameState.timerInterval) {
+    clearInterval(gameState.timerInterval);
+    gameState.timerInterval = null;
+  }
+}
+
+function timeUp() {
+  if (gameState.answered) return;
+  gameState.answered = true;
+  gameState.combo = 0;
+  gameState.wrong++;
+  gameState.lives--;
+  sfxWrong();
+  flashScreen('red');
+  shakeHearts();
+  updateHUD();
+  const q = gameState.queue[gameState.questionIndex];
+  // Highlight correct
+  document.querySelectorAll('.answer-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === q.a) b.classList.add('correct-anim');
+  });
+  const T = i18n[lang];
+  document.getElementById('resultIcon').textContent = '⏱️';
+  document.getElementById('resultTitle').textContent = T.timeUp;
+  document.getElementById('resultTitle').className = 'popup-title wrong-title';
+  const fullSent = q.s.replace('____', `<strong style="color:var(--red)">${q.a}</strong>`);
+  document.getElementById('resultSentence').innerHTML = `${T.fullSentence} ${fullSent}`;
+  document.getElementById('resultHint').innerHTML = `${T.hint} ${q.h}`;
+  document.getElementById('resultPoints').textContent = '';
+  if (gameState.lives <= 0) {
+    setTimeout(() => endGame(), 800);
+  } else {
+    openPopup('resultPopup');
+  }
+}
+
+// ═══════════════════════════════════
+// GAME OVER
+// ═══════════════════════════════════
+function endGame() {
+  clearTimer();
+  closePopup('resultPopup');
+  const T = i18n[lang];
+  const pct = gameState.correct / Math.max(1, gameState.correct + gameState.wrong);
+  const stars = pct >= 0.8 ? '⭐⭐⭐' : pct >= 0.5 ? '⭐⭐' : '⭐';
+  document.getElementById('gameOverStars').textContent = stars;
+  document.getElementById('gameOverTitle').textContent = T.gameOver;
+  document.getElementById('gameOverStats').innerHTML = `
+    <div class="stat-box"><div class="stat-box-label">${T.yourScore}</div><div class="stat-box-val" style="background:linear-gradient(90deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">${gameState.score.toLocaleString()}</div></div>
+    <div class="stat-box"><div class="stat-box-label">${T.correct_c}</div><div class="stat-box-val" style="color:var(--green)">${gameState.correct}</div></div>
+    <div class="stat-box"><div class="stat-box-label">${T.wrong_c}</div><div class="stat-box-val" style="color:var(--red)">${gameState.wrong}</div></div>
+    <div class="stat-box"><div class="stat-box-label">${T.level_c}</div><div class="stat-box-val" style="color:var(--accent)">${gameState.level}</div></div>
+  `;
+  if (pct >= 0.8) spawnConfetti();
+  // Update progress bar to 100%
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressPct').textContent = '100%';
+  openPopup('gameOverPopup');
+}
+
+function saveAndRestart() {
+  sfxClick();
+  const name = document.getElementById('playerNameInput').value.trim() || 'Anonymous';
+  saveScore(name, gameState.score);
+  restartGame();
+}
+
+function restartGame() {
+  sfxClick();
+  closePopup('gameOverPopup');
+  document.getElementById('playerNameInput').value = '';
+  initGameState();
+  loadQuestion();
+}
+
+// ═══════════════════════════════════
+// LEADERBOARD
+// ═══════════════════════════════════
+function saveScore(name, score) {
+  const key = 'gq_leaderboard';
+  let lb = JSON.parse(localStorage.getItem(key) || '[]');
+  lb.push({ name, score, date: new Date().toLocaleDateString() });
+  lb.sort((a, b) => b.score - a.score);
+  lb = lb.slice(0, 10);
+  localStorage.setItem(key, JSON.stringify(lb));
+}
+
+function showLeaderboard() {
+  sfxClick();
+  const T = i18n[lang];
+  document.getElementById('lbTitle').textContent = T.lbTitle;
+  const key = 'gq_leaderboard';
+  const lb = JSON.parse(localStorage.getItem(key) || '[]');
+  const list = document.getElementById('leaderboardList');
+  list.innerHTML = '';
+  if (lb.length === 0) {
+    list.innerHTML = `<div class="lb-empty">${T.noScores}</div>`;
+  } else {
+    lb.slice(0, 8).forEach((entry, i) => {
+      const medals = ['🥇','🥈','🥉'];
+      const rankClass = i < 3 ? `lb-rank-${i+1}` : '';
+      list.innerHTML += `
+        <div class="lb-row">
+          <span class="lb-rank ${rankClass}">${medals[i] || i+1}</span>
+          <span class="lb-name">${entry.name}</span>
+          <span class="lb-score">${entry.score.toLocaleString()}</span>
+        </div>`;
+    });
+  }
+  openPopup('leaderboardPopup');
+}
+
+// ═══════════════════════════════════
+// VISUAL EFFECTS
+// ═══════════════════════════════════
+function flashScreen(color) {
+  const w = document.getElementById('gameWrapper');
+  w.classList.remove('screen-flash-green', 'screen-flash-red');
+  void w.offsetWidth;
+  w.classList.add(`screen-flash-${color}`);
+}
+
+function shakeHearts() {
+  const hd = document.getElementById('heartsDisplay');
+  hd.classList.remove('lives-warn');
+  void hd.offsetWidth;
+  hd.classList.add('lives-warn');
+}
+
+function spawnFloatPts(text, nearEl, color) {
+  const el = document.createElement('div');
+  el.className = 'float-pts';
+  el.textContent = text;
+  el.style.color = color;
+  const rect = nearEl.getBoundingClientRect();
+  el.style.left = (rect.left + rect.width/2 - 30) + 'px';
+  el.style.top = (rect.top - 10) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
+function spawnConfetti() {
+  const emojis = ['🎉','⭐','✨','🏆','🎊','💫','🌟'];
+  for (let i = 0; i < 20; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.animationDuration = (1.5 + Math.random()) + 's';
+      el.style.animationDelay = Math.random() * 0.5 + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }, i * 80);
+  }
+}
+
+function openPopup(id) {
+  document.getElementById(id).classList.add('show');
+}
+function closePopup(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+// ═══════════════════════════════════
+// INIT
+// ═══════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  document.documentElement.setAttribute('data-theme', theme);
+  initStars();
+  buildStartGrids();
+  applyLang();
+  // Unlock audio on first interaction
+  document.body.addEventListener('click', () => { try { getAudio(); } catch(e){} }, { once: true });
+});
+</script>
+</body>
+</html>
